@@ -1,0 +1,91 @@
+@page "/chat"
+@rendermode InteractiveServer
+@inject ChatApiClient ChatApi
+
+<PageTitle>Chat</PageTitle>
+
+<h1>Chat</h1>
+
+<p>Chat with the local <code>ministral-3:3b</code> model served by Ollama.</p>
+
+<div class="chat-log" aria-live="polite">
+    @foreach (var message in messages)
+    {
+        <div class="chat-message @(message.Role == "user" ? "chat-user" : "chat-assistant")">
+            <div class="chat-message-role">@(message.Role == "user" ? "You" : "Assistant")</div>
+            <div>@message.Content</div>
+            @if (!string.IsNullOrEmpty(message.Sql))
+            {
+                <details class="chat-sql">
+                    <summary>SQL</summary>
+                    <pre><code>@message.Sql</code></pre>
+                </details>
+            }
+        </div>
+    }
+</div>
+
+@if (isSending)
+{
+    <div class="chat-processing" role="status">Processing...</div>
+}
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
+}
+
+<div class="form-check chat-data-toggle">
+    <input class="form-check-input" type="checkbox" id="useDuckDb" @bind="useDuckDb" disabled="@isSending" />
+    <label class="form-check-label" for="useDuckDb">Answer with DuckDB and show SQL</label>
+</div>
+
+<form class="chat-input-row" @onsubmit="SendAsync" @onsubmit:preventDefault="true">
+    <input class="form-control" @bind="draft" placeholder="Ask something..." aria-label="Message" disabled="@isSending" />
+    <button class="btn btn-primary" type="submit" disabled="@isSending">Send</button>
+</form>
+
+@code {
+    private readonly List<ChatMessage> messages = [];
+    private string draft = string.Empty;
+    private bool useDuckDb;
+    private bool isSending;
+    private string? errorMessage;
+
+    private async Task SendAsync()
+    {
+        var message = draft.Trim();
+        if (message.Length == 0 || isSending)
+        {
+            return;
+        }
+
+        errorMessage = null;
+        isSending = true;
+        messages.Add(new ChatMessage("user", message));
+        draft = string.Empty;
+
+        try
+        {
+            var history = messages.Take(messages.Count - 1).ToList();
+            if (useDuckDb)
+            {
+                var result = await ChatApi.AskAsync(message, history);
+                messages.Add(new ChatMessage("assistant", result.Answer, result.Sql));
+            }
+            else
+            {
+                var reply = await ChatApi.SendMessageAsync(message, history);
+                messages.Add(new ChatMessage("assistant", reply));
+            }
+        }
+        catch (Exception exception)
+        {
+            errorMessage = $"Chat request failed: {exception.Message}";
+        }
+        finally
+        {
+            isSending = false;
+        }
+    }
+}

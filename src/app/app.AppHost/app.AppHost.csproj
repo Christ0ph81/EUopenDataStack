@@ -12,6 +12,7 @@
     <PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.1" />
     <PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.1" />
     <PackageReference Include="CommunityToolkit.Aspire.Hosting.DuckDB" Version="17.0.1-beta.1240" />
+    <PackageReference Include="CommunityToolkit.Aspire.Hosting.Ollama" Version="17.0.1-beta.1240" />
   </ItemGroup>
 
   <ItemGroup>

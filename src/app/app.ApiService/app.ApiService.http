@@ -1,6 +1,24 @@
 @ApiService_HostAddress = http://localhost:5417
 
-GET {{ApiService_HostAddress}}/weatherforecast/
+POST {{ApiService_HostAddress}}/api/chat
+Content-Type: application/json
+
+{
+  "message": "Reply with exactly: CHAT_OK"
+}
+
+###
+
+POST {{ApiService_HostAddress}}/api/ask
+Content-Type: application/json
+
+{
+  "question": "How many seed items are in each category?"
+}
+
+###
+
+GET {{ApiService_HostAddress}}/api/ask/{{askJobId}}
 Accept: application/json
 
 ###
