@@ -1,0 +1,16 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "aspire",
+      "request": "launch",
+      "name": "Aspire: Launch default AppHost",
+      "program": "${workspaceFolder}/src/app/app.AppHost/app.AppHost.csproj",
+      "dashboardBrowser": "debugFirefox",
+      "env": {
+        "LD_LIBRARY_PATH": "/usr/lib/x86_64-linux-gnu:/lib/x86_64-linux-gnu",
+        "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "0"
+      }
+    }
+  ]
+}
